@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: order-service-config }
+data:
+  KAFKA_BOOTSTRAP_SERVERS: {{ .Values.config.kafkaBootstrapServers | quote }}
+  QUARKUS_DATASOURCE_REACTIVE_URL: {{ .Values.config.databaseUrl | quote }}
+  QUARKUS_DATASOURCE_USERNAME: {{ .Values.config.databaseUser | quote }}
+  QUARKUS_DATASOURCE_PASSWORD: {{ .Values.config.databasePassword | quote }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: order-service }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: order-service } }
+  template:
+    metadata: { labels: { app: order-service } }
+    spec:
+      containers:
+        - name: order-service
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          envFrom: [{ configMapRef: { name: order-service-config } }]
+          ports: [{ containerPort: 8081 }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: order-service }
+spec:
+  selector: { app: order-service }
+  ports: [{ port: {{ .Values.service.port }}, targetPort: 8081 }]

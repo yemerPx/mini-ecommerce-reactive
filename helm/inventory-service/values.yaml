@@ -1,0 +1,3 @@
+image: { repository: inventory-service, tag: latest, pullPolicy: IfNotPresent }
+service: { port: 8082 }
+config: { kafkaBootstrapServers: kafka:9092, redisHosts: redis://redis:6379 }

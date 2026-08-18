@@ -1,0 +1,3 @@
+image: { repository: payment-service, tag: latest, pullPolicy: IfNotPresent }
+service: { port: 8083 }
+config: { kafkaBootstrapServers: kafka:9092, databaseUrl: postgresql://payment-postgres:5432/payments, databaseUser: ecommerce, databasePassword: ecommerce }

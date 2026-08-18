@@ -1,0 +1,29 @@
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: inventory-service-config }
+data:
+  KAFKA_BOOTSTRAP_SERVERS: {{ .Values.config.kafkaBootstrapServers | quote }}
+  QUARKUS_REDIS_HOSTS: {{ .Values.config.redisHosts | quote }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: inventory-service }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: inventory-service } }
+  template:
+    metadata: { labels: { app: inventory-service } }
+    spec:
+      containers:
+        - name: inventory-service
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          envFrom: [{ configMapRef: { name: inventory-service-config } }]
+          ports: [{ containerPort: 8082 }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: inventory-service }
+spec:
+  selector: { app: inventory-service }
+  ports: [{ port: {{ .Values.service.port }}, targetPort: 8082 }]
